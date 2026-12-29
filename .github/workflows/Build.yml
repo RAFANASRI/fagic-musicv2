@@ -5,14 +5,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q fagic-android-v2.zip
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
-      - run: gradle assembleDebug
-        working-directory: fagic-android
+      - run: |
+          ls -la
+          for z in *.zip; do if [ -f "$z" ]; then unzip -qo "$z"; fi; done
+          f=$(find . -name settings.gradle | head -1)
+          if [ -z "$f" ]; then echo "ZIP proyek belum ada di repo"; exit 1; fi
+          cd "$(dirname "$f")"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: fagic-apk
-          path: fagic-android/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app-debug.apk"
